@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SpeakFlow AI - English Voice Coach</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="app">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">Realtime English voice coach</p>
+        <h1>SpeakFlow AI</h1>
+        <p class="subtitle">Talk naturally, hear the AI reply, and get short English tips while practicing meetings, interviews, and daily conversation.</p>
+      </div>
+      <div class="status-card">
+        <span id="connectionDot" class="dot"></span>
+        <span id="connectionStatus">Disconnected</span>
+      </div>
+    </section>
+
+    <section class="grid">
+      <form class="panel controls" onsubmit="return false;">
+        <label>Meeting ID
+          <input id="meetingId" value="demo-room" />
+        </label>
+        <label>Your name
+          <input id="userName" value="Diego" />
+        </label>
+        <label>Mode
+          <select id="mode">
+            <option value="coach">Coach Mode</option>
+            <option value="mock_interview">Mock Interview</option>
+            <option value="meeting">Meeting Assistant</option>
+            <option value="practice">Daily Practice</option>
+          </select>
+        </label>
+        <label>Personal vocabulary / names
+          <textarea id="vocabulary" rows="4">Diego, Dublin, Supabase, Flask-Sock, OpenAI, mock interview</textarea>
+        </label>
+        <div class="buttons">
+          <button id="startBtn" class="primary">Start voice session</button>
+          <button id="stopBtn" class="secondary" disabled>Stop</button>
+        </div>
+        <div class="buttons">
+          <button id="repeatBtn" class="secondary" disabled>Practice last tip</button>
+          <button id="clearBtn" class="secondary">Clear screen</button>
+        </div>
+        <p class="hint">Use headphones to avoid the AI voice feeding back into your microphone.</p>
+      </form>
+
+      <section class="panel coach">
+        <div class="panel-head">
+          <h2>AI Coach</h2>
+          <span id="audioStatus">Audio idle</span>
+        </div>
+        <div id="aiText" class="transcript ai"></div>
+      </section>
+
+      <section class="panel full">
+        <div class="panel-head">
+          <h2>Your transcript</h2>
+          <span>final speech text</span>
+        </div>
+        <div id="userTranscript" class="transcript"></div>
+      </section>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
