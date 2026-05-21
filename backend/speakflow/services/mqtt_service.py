@@ -1,3 +1,4 @@
+
 import json
 
 from speakflow.config import (
@@ -5,6 +6,8 @@ from speakflow.config import (
     MQTT_HOST,
     MQTT_PORT,
     MQTT_TOPIC_PREFIX,
+    MQTT_USERNAME,
+    MQTT_PASSWORD,
 )
 
 try:
@@ -20,6 +23,11 @@ class MQTTService:
         if ENABLE_MQTT and mqtt:
             try:
                 self.client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
+
+                if MQTT_USERNAME and MQTT_PASSWORD:
+                    self.client.username_pw_set(MQTT_USERNAME, MQTT_PASSWORD)
+
+                self.client.tls_set()
                 self.client.connect(MQTT_HOST, MQTT_PORT, 30)
                 self.client.loop_start()
                 print("MQTT enabled")
