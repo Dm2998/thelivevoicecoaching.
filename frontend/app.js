@@ -1,3 +1,5 @@
+// frontend/app.js
+
 const startBtn = document.getElementById('startBtn');
 const stopBtn = document.getElementById('stopBtn');
 const repeatBtn = document.getElementById('repeatBtn');
@@ -15,6 +17,7 @@ let micSource;
 let processor;
 let nextPlayTime = 0;
 let lastTip = '';
+let aiSpeaking = false;
 
 function setStatus(text, live = false) {
   connectionStatus.textContent = text;
@@ -80,8 +83,8 @@ async function startSession() {
   ws = new WebSocket(wsUrl);
   ws.binaryType = 'arraybuffer';
 
-  ws.onopen = async () => {
-    setStatus('Connected', true);
+  ws.onopen = () => {
+    setStatus('Connected to backend. Waiting for AI...', true);
     startBtn.disabled = true;
     stopBtn.disabled = false;
 
@@ -98,23 +101,30 @@ async function startSession() {
       vocabulary
     }));
 
-    await startMicrophone();
+    // DO NOT start microphone here
   };
 
   ws.onmessage = async (event) => {
     if (typeof event.data === 'string') {
       const data = JSON.parse(event.data);
+
+      if (data.type === 'ready' || data.type === 'configured') {
+        setStatus('AI ready', true);
+        
+        if (!mediaStream) {
+          await startMicrophone();
+        }
+        return;
+      }
+
       if (data.type === 'ai-text-delta') appendAI(data.text);
       if (data.type === 'user-final') appendUser(data.text);
       if (data.type === 'error') appendAI(`\n[Error] ${JSON.stringify(data.message)}\n`);
+      if (data.type === 'status') appendAI(`\n[Status] ${data.message}\n`);
     } else {
       playPCM16(event.data);
     }
   };
-
-  ws.onclose = () => stopSession(false);
-  ws.onerror = () => setStatus('Connection error', false);
-}
 
 async function startMicrophone() {
   audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 24000 });

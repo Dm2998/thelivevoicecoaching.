@@ -1,3 +1,5 @@
+# voice_socket.py - WebSocket handler for real-time voice coaching sessions
+
 import base64
 import json
 import threading
@@ -78,11 +80,19 @@ def register_voice_socket(sock):
 
                     event = json.loads(raw)
                     event_type = event.get("type")
+                    
+                    print(f"Received OpenAI event: {event_type}")
 
-                    if event_type in ["session.created", "session.updated"]:
+                    if event_type in ["session.created"]:   
                         safe_client_json({
-                            "type": "status",
-                            "message": event_type,
+                            "type": "session-created",
+                            "message": "session created, waiting for configuration",
+                        })
+                    
+                    elif event_type == "session.updated":
+                        safe_client_json({
+                            "type": "ready",
+                            "session_id": session_id,
                         })
 
                     elif event_type == "conversation.item.input_audio_transcription.completed":
@@ -94,7 +104,14 @@ def register_voice_socket(sock):
                                 "text": text,
                             })
 
-                    elif event_type in ["response.audio_transcript.delta", "response.text.delta"]:
+                    elif event_type in [
+                        "response.output_audio_transcript.delta",
+                        "response.output_text.delta",
+                        "response.audio_transcription.delta",
+                        "response.text.delta",
+                        
+                        ]:
+                        
                         delta = event.get("delta", "")
                         if delta:
                             ai_transcript_chunks.append(delta)
@@ -109,7 +126,7 @@ def register_voice_socket(sock):
                                     "user_name": user_name,
                                 })
 
-                    elif event_type == "response.audio.delta":
+                    elif event_type in ["response.output_audio.delta", "response.audio.delta"]:
                         audio_b64 = event.get("delta", "")
                         if audio_b64:
                             safe_client_send(base64.b64decode(audio_b64))
@@ -132,13 +149,7 @@ def register_voice_socket(sock):
             closed.set()
 
         threading.Thread(target=receive_from_openai, daemon=True).start()
-
         configure_openai_session()
-
-        safe_client_json({
-            "type": "ready",
-            "session_id": session_id,
-        })
 
         mqtt_service.publish(meeting_id, "user_joined", {
             "session_id": session_id,

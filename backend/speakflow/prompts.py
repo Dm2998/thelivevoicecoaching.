@@ -1,3 +1,5 @@
+# backend/speakflow/prompts.py - Build dynamic instructions for the OpenAI agent based on user settings
+
 MODE_INSTRUCTIONS = {
     "coach": (
         "You are a friendly English conversation coach. "
